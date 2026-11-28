@@ -211,7 +211,7 @@ body[data-theme="dark"] .expenses-quick-nav button.active{background:#62438a;col
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div id="authGate" class="auth-gate">
+<div id="authGate" class="auth-gate hidden">
   <div class="auth-card">
     <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" id="authLanguageToggle" class="secondary lang-toggle">English</button></div>
     <div class="auth-brand">Finance and Operations</div>
@@ -228,7 +228,7 @@ body[data-theme="dark"] .expenses-quick-nav button.active{background:#62438a;col
     <div dir="ltr" class="small auth-copyright" style="margin-top:6px">Powered by <a href="https://financesolutions.qd.je" target="_blank" rel="noopener noreferrer" style="color:#0f766e;font-weight:700;text-decoration:none">@FinanceSolution</a></div>
   </div>
 </div>
-<header><div class="head"><div><h1 id="pageHeading">Finance and Operations</h1><div class="sub" id="pageSubheading">نظام الإدارة المالية وسلسلة التوريد</div></div><div class="security-row"><div class="badge">Finance and Operations</div><button type="button" id="globalSettingsButton" class="secondary" data-page="settings">الإعدادات</button><button type="button" id="themeToggleButton" class="secondary" aria-label="تفعيل الوضع الداكن">🌙 الوضع الداكن</button><button type="button" id="headerLanguageToggle" class="secondary lang-toggle">English</button><button id="lockApp" type="button">تسجيل الخروج</button></div></div></header>
+<header class="hidden"><div class="head"><div><h1 id="pageHeading">Finance and Operations</h1><div class="sub" id="pageSubheading">نظام الإدارة المالية وسلسلة التوريد</div></div><div class="security-row"><div class="badge">Finance and Operations</div><button type="button" id="globalSettingsButton" class="secondary" data-page="settings">الإعدادات</button><button type="button" id="themeToggleButton" class="secondary" aria-label="تفعيل الوضع الداكن">🌙 الوضع الداكن</button><button type="button" id="headerLanguageToggle" class="secondary lang-toggle">English</button><button id="lockApp" type="button">تسجيل الخروج</button></div></div></header>
 <nav id="pmSectionNav" class="hidden no-print" aria-label="قائمة المشتريات والمبيعات">
 <button type="button" data-pm-page="portal" onclick="nav('portal')">⌂ <span>الصفحة الرئيسية</span></button>
 <button type="button" data-pm-page="purchasingSales" onclick="nav('purchasingSales')">🛒 <span>المشتريات والمبيعات</span></button>
@@ -253,7 +253,7 @@ body[data-theme="dark"] .expenses-quick-nav button.active{background:#62438a;col
 <button type="button" class="hr-subitem" data-hr-page="hrReviews" onclick="nav('hrReviews')">⭐ <span>تقييمات الموظفين</span></button>
 <button type="button" class="hr-subitem" data-hr-page="hrPayroll" onclick="nav('hrPayroll')">💵 <span>كشوف المرتبات</span></button>
 </nav>
-<div class="wrap">
+<div class="wrap hidden">
 <nav class="no-print hidden" id="financeNav" aria-label="قائمة المالية">
 <button class="secondary" data-page="portal">⌂ <span>الصفحة الرئيسية</span></button>
 <button class="secondary" data-page="finance">▦ <span>المالية</span></button>
@@ -996,7 +996,7 @@ function normalizeRole(value){const r=String(value||'').trim().toLowerCase();ret
 function isAdmin(){return normalizeRole(activeUserRole)==='admin'}
 function applyRoleUI(){const limited=!isAdmin();const registeredItemsPanel=document.getElementById('registeredItemsAdminPanel');if(registeredItemsPanel)registeredItemsPanel.classList.remove('hidden');if(!limited)renderSectionVisibility();applySectionVisibility();document.querySelectorAll('nav button').forEach(b=>{const blocked=limited&&b.dataset.page==='settings';b.classList.toggle('hidden',blocked)});const globalSettings=document.getElementById('globalSettingsButton');if(globalSettings)globalSettings.classList.toggle('hidden',limited);const recent=document.getElementById('homeRecentPanel');if(recent)recent.classList.remove('hidden');const exportBtn=document.getElementById('exportCsv');if(exportBtn)exportBtn.classList.toggle('hidden',limited);const txHeading=document.querySelector('#transactions h2');if(txHeading)txHeading.textContent=limited?'سجل الحركات — مشاهدة وإضافة فقط':'سجل جميع الحركات';const name=document.querySelector('.security-row .badge');if(name)name.textContent='Finance and Operations — '+(isAdmin()?'مدير النظام':'مستخدم مقيد (عرض وإضافة فقط)');}
 function showAuth(mode='login',message=''){const gate=document.getElementById('authGate');gate.classList.remove('hidden');document.querySelector('.wrap').classList.add('hidden');document.querySelector('header').classList.add('hidden');const first=mode==='setup';document.getElementById('authTitle').textContent='تسجيل الدخول إلى الحساب المشترك';document.getElementById('authDescription').textContent='أدخل بريدك الإلكتروني وكلمة مرور Supabase. ستظهر نفس البيانات على الأجهزة التي تسجل الدخول بنفس الحساب.';document.getElementById('confirmPasswordWrap').classList.toggle('hidden',!first);document.getElementById('authSubmit').textContent='دخول ومزامنة البيانات';document.getElementById('authError').textContent=message;document.getElementById('authUsername').value='';document.getElementById('authPassword').value='';document.getElementById('authPasswordConfirm').value='';document.getElementById('authPassword').autocomplete=first?'new-password':'current-password'}
-function unlockUI(){document.getElementById('authGate').classList.add('hidden');document.querySelector('.wrap').classList.remove('hidden');document.querySelector('header').classList.remove('hidden');lastActivity=Date.now();applyRoleUI();nav('portal');renderAll()}
+function unlockUI(){document.getElementById('authGate').classList.add('hidden');document.querySelector('.wrap').classList.remove('hidden');document.querySelector('header').classList.remove('hidden');lastActivity=Date.now();applyRoleUI();let saved='portal';try{saved=localStorage.getItem('foa_last_page_v1')||'portal'}catch{};nav(saved);renderAll()}
 function lockUI(reason='تم قفل النظام. أدخل كلمة المرور للمتابعة.'){vaultKey=null;activeDataKeyRaw=null;state={openings:{},tx:[],audit:[]};activeUser='';activeUserRole='';renderAll();showAuth('login',reason)}
 async function setupAccount(username,password){activeDataKeyRaw=randomBytes(32);vaultKey=await importDataKey(activeDataKeyRaw);const admin=await makeUserRecord(username,password,'admin',activeDataKeyRaw);authConfig={version:3,users:[admin]};activeUser=username;activeUserRole='admin';let legacy=null;try{legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null')}catch{}state=legacy?normalizeState(legacy):{openings:{},tx:[],audit:[]};addAudit('إنشاء حساب المدير','تهيئة وتأمين قاعدة البيانات');const vault=await encryptState(state,vaultKey);localStorage.setItem(AUTH_KEY,JSON.stringify(authConfig));localStorage.setItem(VAULT_KEY,JSON.stringify(vault));if(legacy)localStorage.removeItem(LEGACY_KEY);unlockUI()}
 async function migrateV2Account(username,password){const oldKeys=await makeKeysV2(password,unb64(authConfig.salt));if(oldKeys.verifier!==authConfig.verifier)throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة');const oldVault=JSON.parse(localStorage.getItem(VAULT_KEY)||'null');if(!oldVault)throw new Error('ملف قاعدة البيانات المشفرة غير موجود');state=normalizeState(await decryptState(oldVault,oldKeys.aes));activeDataKeyRaw=randomBytes(32);vaultKey=await importDataKey(activeDataKeyRaw);authConfig={version:3,users:[await makeUserRecord(username,password,'admin',activeDataKeyRaw)]};activeUser=username;activeUserRole='admin';addAudit('ترقية نظام المستخدمين','تحويل الحساب القديم إلى نظام صلاحيات متعدد المستخدمين');localStorage.setItem(AUTH_KEY,JSON.stringify(authConfig));localStorage.setItem(VAULT_KEY,JSON.stringify(await encryptState(state,vaultKey)))}
@@ -1241,6 +1241,7 @@ function ensureBankQuickNavigation(activePage){
  });
 }
 function nav(p){
+ try{localStorage.setItem('foa_last_page_v1',String(p||'portal'))}catch{}
  ensureBankQuickNavigation(p);
  if(p==='scPurchaseReturn'&&typeof renderPurchaseReturnHistory==='function')renderPurchaseReturnHistory();
  if(!isAdmin()&&p==='settings')p='home';
