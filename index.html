@@ -873,7 +873,7 @@ let sb=null, remoteReady=false;
 function getSupabase(){
  const key=SUPABASE_PUBLISHABLE_KEY;
  if(!window.supabase?.createClient) throw new Error('تعذر تحميل مكتبة Supabase. تأكد من اتصال الإنترنت.');
- if(!sb) sb=window.supabase.createClient(SUPABASE_URL,key);
+ if(!sb) sb=window.supabase.createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
  return sb;
 }
 async function loadRemoteState(){
@@ -1031,7 +1031,22 @@ async function renderUsers(){
  }
 }
 async function removeUser(encoded){if(!isAdmin())return;const username=decodeURIComponent(encoded);if(!confirm('هل تريد حذف المستخدم '+username+'؟'))return;authConfig.users=authConfig.users.filter(u=>u.username!==username);addAudit('حذف مستخدم',username);localStorage.setItem(AUTH_KEY,JSON.stringify(authConfig));await save();renderUsers()}
-async function initializeSecurity(){showAuth('login')}
+async function initializeSecurity(){
+ try{
+  const client=getSupabase();
+  const {data:{session},error}=await client.auth.getSession();
+  if(error) throw error;
+  if(session?.user){
+   await loadRemoteState();
+   unlockUI();
+  }else{
+   showAuth('login');
+  }
+ }catch(err){
+  remoteReady=false;
+  showAuth('login','تعذر استعادة جلسة الدخول: '+(err.message||'يرجى تسجيل الدخول مرة أخرى.'));
+ }
+}
 
 const CUSTOMER_KEY='foa_customers_v1';
 function getCustomers(){try{return JSON.parse(localStorage.getItem(CUSTOMER_KEY)||'[]')}catch{return []}}
