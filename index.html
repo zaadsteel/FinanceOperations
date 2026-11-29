@@ -1228,7 +1228,7 @@ function renderIncomeStatement(){
 }
 function ensureBankQuickNavigation(activePage){
  const pages=['home','entry','transactions','reports','balances'];
- const labels=[['entry','＋ إضافة حركة'],['transactions','☷ سجل الحركات'],['reports','▤ التقارير وكشف العميل'],['balances','▦ الأرصدة']];
+ const labels=[['home','🏦 رصيد البنوك والخزينة'],['entry','＋ إضافة حركة'],['transactions','☷ سجل الحركات'],['reports','▤ التقارير وكشوف العميل'],['balances','▦ الأرصدة']];
  pages.forEach(page=>{
   const section=document.getElementById(page);if(!section)return;
   let bar=section.querySelector('.bankQuickNavShared');
@@ -1317,7 +1317,7 @@ document.getElementById('txForm').onsubmit=async e=>{
    if(error)throw error;
    state.tx.push(tx);addAudit('إضافة حركة',tx.account+' — '+tx.amount);
   }
-  await save();resetForm();renderAll();nav('home');alert('تم حفظ الحركة بنجاح');
+  await save();resetForm();renderAll();nav('entry');alert('تم حفظ الحركة بنجاح');
  }catch(err){renderAll();alert('تعذر حفظ الحركة على الخادم: '+(err.message||err));}
 };
 function editTx(id){if(!isAdmin()){alert('هذا الحساب للعرض فقط ولا يستطيع تعديل الحركات.');return;}let t=state.tx.find(x=>x.id===id);if(!t)return;nav('entry');document.getElementById('editId').value=t.id;document.getElementById('date').value=t.date;document.getElementById('account').value=t.account;document.getElementById('client').value=t.client;document.getElementById('kind').value=t.kind;document.getElementById('amount').value=t.amount;document.getElementById('notes').value=t.notes;document.getElementById('formTitle').textContent='تعديل الحركة';}
