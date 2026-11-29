@@ -1652,7 +1652,7 @@ const observer=new MutationObserver(records=>{for(const r of records){if(r.type=
 </body></html>`);w.document.close();w.addEventListener('load',()=>w.print());setTimeout(()=>{try{w.print()}catch{}},400)};
  window.exportPurchaseReturnDetailsExcel=function(){const r=current();if(!r)return alert('المرتجع غير موجود');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['رقم المرتجع',r.number],['التاريخ',r.date],['اسم الشركة',r.company||''],['رقم المورد',r.supplierNumber||''],[],['م','اسم الصنف','الباركود','رقم الصنف','الكمية المرتجعة','الوحدة','سعر المورد','الإجمالي'],...(r.lines||[]).map((l,i)=>[i+1,l.name,l.barcode||'',l.itemNumber||l.number||'',l.quantity,unit(l.unit),l.supplierPrice,l.lineTotal??Number(l.quantity||0)*Number(l.supplierPrice||0)]),[],['','','','','','','إجمالي المرتجع',r.total]];const blob=new Blob(['\ufeff'+rows.map(row=>row.map(q).join(',')).join('\r\n')],{type:'application/vnd.ms-excel;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Purchase_Return_'+String(r.number||'details').replace(/[^\w-]/g,'_')+'.xls';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)};
 })();
-</script>\n
+</script>
 <script>
 (function(){
  const SALES_KEY='foa_cashier_sales_v1';let cart=[];
