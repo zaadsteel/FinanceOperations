@@ -873,7 +873,7 @@ let sb=null, remoteReady=false;
 function getSupabase(){
  const key=SUPABASE_PUBLISHABLE_KEY;
  if(!window.supabase?.createClient) throw new Error('تعذر تحميل مكتبة Supabase. تأكد من اتصال الإنترنت.');
- if(!sb) sb=window.supabase.createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+ if(!sb) sb=window.supabase.createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.sessionStorage}});
  return sb;
 }
 async function loadRemoteState(){
